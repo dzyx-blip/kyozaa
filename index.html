@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kyoza</title>
+<title>Kyzora</title>
 <style>
 :root{--bg:#0b0d12;--card:#171a21;--chip:#232730;--tx:#f2f4f8;--mu:#9aa3b2;--ac:#87ceeb;--btn:#f2f4f8;--btnt:#0b0d12;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f7fb;--card:#fff;--chip:#e6e9f0;--tx:#12151c;--mu:#586072;--ac:#1d7fa8;--btn:#12151c;--btnt:#f5f7fb}}
@@ -57,8 +57,9 @@ nav button.on{color:var(--tx);background:var(--chip)}
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const demo=[["What If I Call","Artis demo",40],["About You","Artis demo",200],["Merry Christmas","Artis demo",5],["Teh Hijau","Artis demo",70],["Negoro Angin","Artis demo",350],["Dunia Yang Nantinya","Artis demo",20],["Panaginip","Artis demo",15],["Multo","Artis demo",260],["Lalu Biru","Artis demo",130]].map(s=>[s[0],s[1],s[2],"",""]);
+const BUILT_KEY="__YT_KEY__";const BK=BUILT_KEY.indexOf("__")===0?"":BUILT_KEY;
 const st={scr:"onb",tab:"home",cur:0,play:false,prog:0,glass:false,spot:false,liked:[],key:"",q:""};
-try{st.key=localStorage.getItem("kyoza_key")||""}catch(e){}
+st.key=BK;try{st.key=localStorage.getItem("kyzora_key")||BK}catch(e){}
 const LS={H:demo,R:[],K:st.liked};let LN="H";
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -78,25 +79,25 @@ function openSheet(){const s=cur();$("#sht").innerHTML=s[0];$("#sha").innerHTML=
 function closeSheet(){$("#sheet").classList.remove("on");try{yp.pauseVideo()}catch(e){}st.play=false;render()}
 async function api(path,p){const u=new URL("https://www.googleapis.com/youtube/v3/"+path);Object.entries({...p,key:st.key}).forEach(([k,v])=>u.searchParams.set(k,v));const r=await fetch(u),j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return j}
 const mapV=j=>j.items.map(x=>{const id=x.id.videoId||x.id,s=x.snippet,t=s.thumbnails;return [esc(s.title),esc(s.channelTitle.replace(/ - Topic$/,"")),(id.charCodeAt(0)*7)%360,(t.medium||t.default).url,id]});
-async function loadHome(){if(!st.key)return;try{LS.H=mapV(await api("videos",{part:"snippet",chart:"mostPopular",videoCategoryId:"10",regionCode:"ID",maxResults:"9"}));if(LN==="H")st.cur=0;render();toast("Lagu dimuat dari YouTube")}catch(e){toast("Gagal memuat: "+e.message)}}
+async function loadHome(){if(!st.key)return;try{LS.H=mapV(await api("videos",{part:"snippet",chart:"mostPopular",videoCategoryId:"10",regionCode:"ID",maxResults:"12"}));if(LN==="H")st.cur=0;render();toast("Lagu dimuat dari YouTube")}catch(e){toast("Gagal memuat: "+e.message)}}
 function res(){const r=$("#res");if(r)r.innerHTML=LS.R.length?LS.R.map((s,i)=>row("R",i)).join(""):'<p class="mu">Tidak ada hasil.</p>'}
 async function doSearch(q){q=q.trim();if(!q)return;st.q=q;if(!st.key){LS.R=demo.filter(s=>s[0].toLowerCase().includes(q.toLowerCase()));res();toast("Isi API key di tab Kamu untuk cari lagu asli");return}
 try{LS.R=mapV(await api("search",{part:"snippet",type:"video",videoCategoryId:"10",maxResults:"15",q}))}catch(e){toast("Gagal mencari: "+e.message);return}res()}
-function saveKey(){st.key=$("#k").value.trim();try{localStorage.setItem("kyoza_key",st.key)}catch(e){}toast(st.key?"Kunci disimpan":"Kunci dihapus");loadHome()}
+function saveKey(){st.key=$("#k").value.trim();try{localStorage.setItem("kyzora_key",st.key)}catch(e){}toast(st.key?"Kunci disimpan":"Kunci dihapus");loadHome()}
 function connect(){st.spot=true;toast("Demo: 3 playlist contoh diimpor");go("app","library")}
 function onb(){return `<main class="center"><svg class="logo" width="120" height="110" viewBox="0 0 120 110"><path d="M10 60a50 50 0 0 1 100 0z" fill="#87ceeb"/><path d="M6 66h108M14 74h92M30 82h60" stroke="var(--tx)" stroke-width="3" fill="none"/></svg>
-<b>Kyoza</b><h1 style="margin:14px 0 10px">Musikmu, caramu.</h1><p class="mu">Lagu dari YouTube lengkap dengan gambar dan judul, plus impor playlist Spotify.</p>
+<b>Kyzora</b><h1 style="margin:14px 0 10px">Musikmu, caramu.</h1><p class="mu">Lagu dari YouTube lengkap dengan gambar dan judul, plus impor playlist Spotify.</p>
 <div class="card" style="text-align:left"><div class="row"><div><b>Lagu dari YouTube</b><small>Judul dan cover tampil otomatis</small></div></div><div class="row"><div><b>Impor dari Spotify</b><small>Pindahkan playlist ke pustaka di sini</small></div></div><div class="row"><div><b>Dua tampilan</b><small>Datar atau Kaca, ganti kapan saja</small></div></div></div>
 <button class="btn" onclick="toast('Login akun belum aktif di demo. Pakai API key di tab Kamu.');go('app','home')">Masuk dengan Google</button>
 <button class="btn s" onclick="go('app','home')">Lanjutkan tanpa akun</button></main>`}
-function home(){const h=new Date().getHours(),g=h<11?"Selamat pagi":h<15?"Selamat siang":h<18?"Selamat sore":"Selamat malam";
-return `<h1>${g}</h1>${st.key?"":`<div class="card"><div class="row" onclick="go('app','you')"><div><b>Pakai lagu asli</b><small>Isi YouTube API key di tab Kamu untuk memuat judul dan cover dari YouTube</small></div></div></div>`}<div class="chips">${["Mengisi energi","Senang","Bersantai","Olahraga"].map(c=>`<span class="chip">${c}</span>`).join("")}</div><h2>Andalanmu</h2><div class="grid">${LS.H.map((s,i)=>`<div class="it" onclick="play('H',${i})">${cv(s)}<p>${s[0]}</p></div>`).join("")}</div><div class="mix"><div class="av">K</div><div><small>Mix untukmu</small><b style="font-size:20px">Pilihan hari ini</b></div></div>`}
+function home(){const H=LS.H,pi=(s,i)=>`<div class="row" onclick="play('H',${i})">${cv(s)}<div><b class="tt">${s[0]}</b><small class="tt">${s[1]}</small></div><span class="mu" style="font-size:22px">⋮</span></div>`;
+return `<h1 style="margin-top:30px">Beranda</h1>${st.key?"":`<div class="card"><div class="row"><div><b>Belum terhubung ke YouTube</b><small>Judul dan cover lagu asli belum dimuat</small></div></div></div>`}<h2>Pilihan untuk kamu</h2>${H.slice(0,3).map((s,i)=>pi(s,i)).join("")}<h2>Andalan kamu</h2><div class="grid">${H.slice(3,12).map((s,i)=>`<div class="it" onclick="play('H',${i+3})">${cv(s)}<p>${s[0]}</p></div>`).join("")}</div><div class="mix"><div class="av">K</div><div><small>Mix untuk kamu</small><b style="font-size:20px">Kyzora</b></div></div>`}
 function search(){return `<input id="q" placeholder="Cari lagu, lalu tekan Enter" value="${esc(st.q)}" onkeydown="if(event.key==='Enter')doSearch(this.value)"><div id="res" style="margin-top:12px">${LS.R.length?LS.R.map((s,i)=>row("R",i)).join(""):'<p class="mu">Ketik judul atau artis lalu Enter.</p>'}</div>`}
-function lib(){return `<h1>Pustaka</h1>${st.spot?"":`<div class="card"><div class="row" onclick="go('spotify')"><div class="av" style="background:#1db954">♪</div><div><b>Hubungkan Spotify</b><small>Bawa playlist Spotify ke Kyoza</small></div></div></div>`}
+function lib(){return `<h1>Pustaka</h1>${st.spot?"":`<div class="card"><div class="row" onclick="go('spotify')"><div class="av" style="background:#1db954">♪</div><div><b>Hubungkan Spotify</b><small>Bawa playlist Spotify ke Kyzora</small></div></div></div>`}
 <div class="card"><div class="row"><div><b>Lagu disukai</b><small>${st.liked.length} lagu</small></div></div>${st.spot?["Santai","Favorit","Jalan"].map(n=>`<div class="row"><div><b>Dari Spotify: ${n}</b><small>Playlist diimpor (contoh)</small></div></div>`).join(""):""}</div>${st.liked.map((s,i)=>row("K",i)).join("")}`}
-function you(){return `<h1>Kamu</h1><div class="card"><div class="row"><div><b>YouTube API key</b><small>${st.key?"Tersimpan. Lagu dimuat dari YouTube.":"Belum diisi. Buat di Google Cloud Console, aktifkan YouTube Data API v3."}</small></div></div><input id="k" placeholder="Tempel API key" value="${esc(st.key)}"></div><button class="btn" onclick="saveKey()">Simpan kunci</button>
+function you(){return `<h1>Kamu</h1><div class="card"><div class="row"><div><b>Koneksi YouTube</b><small>${st.key?(BK?"Terhubung otomatis ke YouTube.":"Tersimpan. Lagu dimuat dari YouTube."):"Belum diisi. Buat di Google Cloud Console, aktifkan YouTube Data API v3."}</small></div></div>${BK?"":`<input id="k" placeholder="Tempel API key" value="${esc(st.key)}">`}</div>${BK?"":`<button class="btn" onclick="saveKey()">Simpan kunci</button>`}
 <div class="card"><div class="row"><div><b>Tampilan</b><small>${st.glass?"Kaca":"Datar"}</small></div></div></div><button class="btn s" onclick="st.glass=!st.glass;render()">Ganti ke ${st.glass?"Datar":"Kaca"}</button><div class="card"><div class="row"><div><b>Dengar bersama</b><small>Satu ruangan, satu lagu (akan dibuat)</small></div></div></div>`}
-function spot(){return `<main class="center"><button class="back" style="float:left" onclick="go('app','library')">←</button><div style="clear:both"></div><div class="av" style="width:90px;height:90px;font-size:40px;background:#1db954;margin:30px auto 20px">♪</div><h2>Hubungkan Spotify</h2><p class="mu">Bawa playlist Spotify ke Kyoza</p><div class="card" style="text-align:left"><div class="row"><b>Playlist dan lagu disukai di Pustaka</b></div><div class="row"><b>Lagu dicocokkan ke YouTube untuk diputar</b></div></div><button class="btn" onclick="connect()">Hubungkan Spotify</button><p class="mu" style="margin-top:14px">Data masuk disimpan di HP ini dan tidak ikut cadangan.</p></main>`}
+function spot(){return `<main class="center"><button class="back" style="float:left" onclick="go('app','library')">←</button><div style="clear:both"></div><div class="av" style="width:90px;height:90px;font-size:40px;background:#1db954;margin:30px auto 20px">♪</div><h2>Hubungkan Spotify</h2><p class="mu">Bawa playlist Spotify ke Kyzora</p><div class="card" style="text-align:left"><div class="row"><b>Playlist dan lagu disukai di Pustaka</b></div><div class="row"><b>Lagu dicocokkan ke YouTube untuk diputar</b></div></div><button class="btn" onclick="connect()">Hubungkan Spotify</button><p class="mu" style="margin-top:14px">Data masuk disimpan di HP ini dan tidak ikut cadangan.</p></main>`}
 function render(){const a=$("#app");document.body.classList.toggle("glass",st.glass);
 if(st.scr=="onb"){a.innerHTML=onb();return}
 if(st.scr=="spotify"){a.innerHTML=spot();return}
